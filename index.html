@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>私藏清单 · 书影音手选</title>
+  <!-- 字体 & 图标 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-page: #fbfaf6;
+      --surface: #ffffff;
+      --text-primary: #1e1e1e;
+      --text-secondary: #5e5e5e;
+      --text-tertiary: #8a8a8a;
+      --accent: #b76e4b;      /* 陶土暖色，安静不刺眼 */
+      --accent-soft: #e9d9cf;
+      --border-light: #e8e4df;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-hover: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+      --card-radius: 20px;
+      --header-height: 70px;
+      --transition: all 0.2s ease;
+    }
+
+    /* 深色模式变量 (通过js切换类) */
+    body.dark {
+      --bg-page: #1a1a1a;
+      --surface: #262626;
+      --text-primary: #ededed;
+      --text-secondary: #b0b0b0;
+      --text-tertiary: #7a7a7a;
+      --accent: #d28b6a;
+      --accent-soft: #3a2e28;
+      --border-light: #3a3a3a;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+      --shadow-hover: 0 12px 24px -8px rgba(0, 0, 0, 0.4);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      transition: background-color 0.3s, color 0.2s;
+      padding: 0 1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* 标题字体 */
+    h1, h2, h3, .serif {
+      font-family: 'Lora', 'Times New Roman', serif;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ----- 导航栏 ----- */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--header-height);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .logo {
+      font-family: 'Lora', serif;
+      font-size: 1.7rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .logo i {
+      color: var(--accent);
+      font-size: 1.4rem;
+      margin-right: 6px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-links a {
+      font-size: 1rem;
+      font-weight: 450;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      padding-bottom: 4px;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+    }
+    .nav-actions button, .nav-actions .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 40px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-actions button:hover {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    #theme-toggle i {
+      pointer-events: none;
+    }
+
+    /* Banner样式 */
+    .banner {
+      width: 100%;
+      margin: 1rem 0;
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+    .banner img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 站点简介 */
+    .site-intro {
+      margin: 1.2rem 0 0.8rem;
+      font-size: 0.95rem;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .site-intro .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* ----- 优先推荐位 (唯一、突出) ----- */
+    .featured-card {
+      margin: 2.5rem 0 3rem;
+      background: var(--surface);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: row;
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+    }
+    .featured-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+    .featured-img {
+      flex: 1 1 40%;
+      min-height: 240px;
+      background: linear-gradient(145deg, #3a3f4b, #1f232b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 4rem;
+      position: relative;
+    }
+    body.dark .featured-img {
+      background: linear-gradient(145deg, #2a2e36, #191c22);
+    }
+    .featured-content {
+      flex: 1 1 60%;
+      padding: 2rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .featured-label {
+      display: inline-block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .featured-title {
+      font-size: 2.2rem;
+      font-family: 'Lora', serif;
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+    }
+    .featured-meta {
+      display: flex;
+      gap: 1.5rem;
+      color: var(--text-tertiary);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .featured-desc {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      font-size: 1.05rem;
+      max-width: 90%;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.7rem 1.8rem;
+      border-radius: 60px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      width: fit-content;
+      border: 1px solid transparent;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn:hover {
+      background: #9f5d3f;
+    }
+
+    /* ----- 筛选栏 + 随机入口 ----- */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2rem 0 1.5rem;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 450;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .filter-tab:hover:not(.active) {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft);
+    }
+    .random-btn {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 0.5rem 1.5rem;
+      border-radius: 60px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .random-btn i {
+      color: var(--accent);
+    }
+    .random-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    /* ----- 清单网格 (聚合卡片) ----- */
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+      margin: 2rem 0 3rem;
+    }
+    .list-card {
+      background: var(--surface);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .list-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+    }
+    .card-media {
+      aspect-ratio: 4 / 3;
+      background-color: #d9d2c5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4d3e33;
+      font-size: 2.8rem;
+      background-size: cover;
+      position: relative;
+    }
+    body.dark .card-media {
+      background-color: #3a3530;
+      color: #c0b7ac;
+    }
+    /* 模拟不同封面背景 (纯装饰) */
+    .media-1 { background: linear-gradient(135deg, #2c4b56, #1d353f); color: #e3dcc9; }
+    .media-2 { background: linear-gradient(145deg, #6d4c41, #4e342e); color: #f3e9de; }
+    .media-3 { background: linear-gradient(45deg, #3e5c4b, #1f3a2c); color: #e2dccd; }
+    .media-4 { background: linear-gradient(120deg, #836c9e, #56416b); color: #f1e9f2; }
+    .media-5 { background: linear-gradient(220deg, #b1624b, #8b3e2a); color: #f5e7de; }
+    .media-6 { background: linear-gradient(20deg, #3a6b7c, #1c4554); color: #d9e4e8; }
+
+    .card-content {
+      padding: 1.5rem 1.2rem 1.5rem;
+    }
+    .card-title {
+      font-family: 'Lora', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      line-height: 1.4;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-tertiary);
+      font-size: 0.85rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px dashed var(--border-light);
+      padding-bottom: 0.7rem;
+    }
+    .card-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    /* ----- 关于/订阅区域 ----- */
+    .about-section {
+      margin: 3rem 0 2.5rem;
+      padding: 2.5rem 2rem;
+      background: var(--surface);
+      border-radius: 28px;
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .about-text h3 {
+      font-size: 1.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .about-text p {
+      color: var(--text-secondary);
+      max-width: 550px;
+    }
+    .subscribe-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+    .subscribe-box input {
+      padding: 0.8rem 1.2rem;
+      border-radius: 60px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      min-width: 240px;
+    }
+    .rss-link {
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    /* 页脚 */
+    .footer {
+      border-top: 1px solid var(--border-light);
+      padding: 1.8rem 0 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-tertiary);
+      font-size: 0.9rem;
+    }
+
+    /* 响应式 */
+    @media (max-width: 800px) {
+      .featured-card {
+        flex-direction: column;
+      }
+      .list-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .navbar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 0.8rem 0;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-around;
+        margin-top: 10px;
+      }
+      .banner {
+        margin: 0.8rem 0;
+      }
+    }
+    @media (max-width: 550px) {
+      .list-grid {
+        grid-template-columns: 1fr;
+      }
+      .about-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+    }
+    /* 辅助 */
+    .separator {
+      margin: 0 6px;
+      color: var(--border-light);
+    }
+    i {
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- 导航栏 -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <i class="fas fa-book-open"></i> 私藏·ReadOnly
+      </div>
+      <div class="nav-links">
+        <a href="#" class="active">首页</a>
+        <a href="#"><i class="fas fa-film"></i> 电影</a>
+        <a href="#"><i class="fas fa-book"></i> 书籍</a>
+        <a href="#"><i class="fas fa-music"></i> 音乐</a>
+        <a href="#">关于</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" aria-label="搜索"><i class="fas fa-search"></i></button>
+        <button id="theme-toggle" class="icon-btn" aria-label="深色模式切换"><i class="fas fa-moon"></i></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Banner横幅 -->
+  <div class="banner">
+    <img src="1111岩井俊二风格手绘吊灯与书.png" alt="banner">
+  </div>
+
+  <!-- 站点简介 / 信念 -->
+  <div class="site-intro">
+    <span class="badge">✶ 只推自己8.5分以上的私藏 ✶</span>
+    <span>不设评论区 · 纯主观策展 · 拒绝算法</span>
+  </div>
+
+  <!-- 优先推荐位 —— 唯一、突出 -->
+  <section class="featured-card">
+    <div class="featured-img" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23344e5c\'/%3E%3Ctext x=\'18\' y=\'65\' font-size=\'52\' fill=\'%23eac8af\' font-family=\'Georgia\'%3E🎬%3C/text%3E%3C/svg%3E'); background-size: cover; background-position: center;">
+      <!-- 纯粹装饰 -->
+    </div>
+    <div class="featured-content">
+      <span class="featured-label"><i class="fas fa-star"></i> 本周主理人私心最爱</span>
+      <h2 class="featured-title">完美的日子 · 以及三件关于安静的小事</h2>
+      <div class="featured-meta">
+        <span><i class="far fa-calendar-alt"></i> 2026.04.18</span>
+        <span><i class="far fa-list-alt"></i> 4 部电影 + 2 本书</span>
+      </div>
+      <p class="featured-desc">关于清洁工、日常秩序与隐形的诗意。如果只选一部让你慢下来的电影，就它了。</p>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn"><i class="fas fa-arrow-right"></i> 阅读完整清单</button>
+        <button class="btn btn-outline"><i class="far fa-heart"></i> 加入收藏</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 筛选栏 + 随机入口 -->
+  <div class="filter-bar">
+    <div class="filter-tabs">
+      <span class="filter-tab active">全部清单</span>
+      <span class="filter-tab"><i class="fas fa-film"></i> 电影</span>
+      <span class="filter-tab"><i class="fas fa-book"></i> 阅读</span>
+      <span class="filter-tab"><i class="fas fa-headphones"></i> 音乐</span>
+      <span class="filter-tab">冷门佳片</span>
+    </div>
+    <div class="random-btn" id="randomPickBtn">
+      <i class="fas fa-dice-d6"></i> 随机翻一张清单
+    </div>
+  </div>
+
+  <!-- 清单聚合网格 (6个卡片展示，体现书影音混合) -->
+  <div class="list-grid">
+    <!-- 卡片 1 -->
+    <article class="list-card">
+      <div class="card-media media-1"><span>🌊🎥</span></div>
+      <div class="card-content">
+        <h3 class="card-title">夏天就该看海 · 5部蓝色调电影</h3>
+        <div class="card-meta">
+          <span><i class="far fa-folder-open"></i> 电影 · 5部</span>
+          <span>04.16</span>
+        </div>
+        <p class="card-desc">吕克·贝松、是枝裕和…… 每一帧都想截屏，治愈夏日浮躁。</p>
+        <div class="tag-list">
+          <span class="tag">夏天</span>
+          <span class="tag">画面绝美</span>
+          <span class="tag">冷门</span>
+        </div>
+      </div>
+    </article>
+    <!-- 卡片 2 -->
+    <article class="list-card">
+      <div class="card-media media-2"><span>📚🌿</span></div>
+      <div class="card-content">
+        <h3 class="card-title">精神缓冲地 · 近期读完的4本小书</h3>
+        <div class="card-meta">
+          <span><i class="far fa-folder-open"></i> 书籍 · 4本</span>
+          <span>04.12</span>
+        </div>
+        <p class="card-desc">没有大道理，只有舒服的句子。适合睡前和通勤。</p>
+        <div class="tag-list">
+          <span class="tag">随笔</span>
+          <span class="tag">短经典</span>
+        </div>
+      </div>
+    </article>
+    <!-- 卡片 3 -->
+    <article class="list-card">
+      <div class="card-media media-3"><span>🎧🍂</span></div>
+      <div class="card-content">
+        <h3 class="card-title">下雨的夜晚 · 爵士/氛围歌单</h3>
+        <div class="card-meta">
+          <span><i class="far fa-folder-open"></i> 音乐 · 12首</span>
+          <span>04.10</span>
+        </div>
+        <p class="card-desc">从Chet Baker到坂本龙一，适合放空。</p>
+        <div class="tag-list">
+          <span class="tag">氛围</span>
+          <span class="tag">工作背景</span>
+        </div>
+      </div>
+    </article>
+    <!-- 卡片 4 -->
+    <article class="list-card">
+      <div class="card-media media-4"><span>🎞️📽️</span></div>
+      <div class="card-content">
+        <h3 class="card-title">豆瓣标记不足500人 · 冷门遗珠6选</h3>
+        <div class="card-meta">
+          <span><i class="far fa-folder-open"></i> 电影 · 6部</span>
+          <span>04.05</span>
+        </div>
+        <p class="card-desc">避开热门，这几部才是真正的宝藏。</p>
+        <div class="tag-list">
+          <span class="tag">冷门</span>
+          <span class="tag">剧情</span>
+        </div>
+      </div>
+    </article>
+    <!-- 卡片 5 -->
+    <article class="list-card">
+      <div class="card-media media-5"><span>📖✍️</span></div>
+      <div class="card-content">
+        <h3 class="card-title">关于写作与生活 · 3本反复翻阅的集子</h3>
+        <div class="card-meta">
+          <span><i class="far fa-folder-open"></i> 书籍 · 3本</span>
+          <span>03.28</span>
+        </div>
+        <p class="card-desc">娜塔莉·戈德堡、安妮·拉莫特…… 给想动笔的人。</p>
+        <div class="tag-list">
+          <span class="tag">写作</span>
+          <span class="tag">灵感</span>
+        </div>
+      </div>
+    </article>
+    <!-- 卡片 6 -->
+    <article class="list-card">
+      <div class="card-media media-6"><span>🎹🌙</span></div>
+      <div class="card-content">
+        <h3 class="card-title">独处BGM · 钢琴与电子氛围</h3>
+        <div class="card-meta">
+          <span><i class="far fa-folder-open"></i> 音乐 · 15首</span>
+          <span>03.20</span>
+        </div>
+        <p class="card-desc">Nils Frahm, Ólafur Arnalds…… 专注时光。</p>
+        <div class="tag-list">
+          <span class="tag">氛围</span>
+          <span class="tag">极简</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- 关于 / 订阅区域 -->
+  <section class="about-section">
+    <div class="about-text">
+      <h3>📮 只推荐，不打扰</h3>
+      <p>所有清单均为亲自筛选，没有算法、没有广告。如果品味相似，欢迎订阅邮件——每月最多两封，只发最值得看的。</p>
+      <div class="subscribe-box">
+        <input type="email" placeholder="你的邮箱地址" aria-label="邮箱">
+        <button class="btn" style="padding:0.8rem 2rem;">订阅</button>
+      </div>
+      <div class="rss-link">
+        <i class="fas fa-rss"></i> RSS 订阅 · 或者 <a href="#" style="text-decoration:underline;">查看所有历史清单</a>
+      </div>
+    </div>
+    <div style="font-size:3rem; opacity:0.7;">📋✨</div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <span>© 2026 私藏·ReadOnly — 主观策展，不设评论区</span>
+    <span><i class="far fa-envelope"></i> hi@readonly.list</span>
+  </footer>
+</div>
+
+<!-- 简单的深色模式切换 + 随机按钮交互（模拟） -->
+<script>
+  (function(){
+    const themeToggle = document.getElementById('theme-toggle');
+    const body = document.body;
+    const icon = themeToggle.querySelector('i');
+
+    // 检查本地存储
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      body.classList.add('dark');
+      icon.classList.remove('fa-moon');
+      icon.classList.add('fa-sun');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      if (body.classList.contains('dark')) {
+        icon.classList.remove('fa-moon');
+        icon.classList.add('fa-sun');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        icon.classList.remove('fa-sun');
+        icon.classList.add('fa-moon');
+        localStorage.setItem('theme', 'light');
+      }
+    });
+
+    // 随机按钮 —— 模拟跳转效果 (仅示意)
+    const randomBtn = document.getElementById('randomPickBtn');
+    randomBtn.addEventListener('click', function(){
+      const cards = document.querySelectorAll('.list-card');
+      if(cards.length){
+        // 仅仅模拟跳转：展示一个提示，因为无法真正跳转页面
+        alert('🎲 灵感闪现！ 正在为你随机打开一份清单 (演示交互)');
+        // 也可以滚动到某个卡片
+        const randomIndex = Math.floor(Math.random() * cards.length);
+        cards[randomIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cards[randomIndex].style.transition = '0.2s';
+        cards[randomIndex].style.boxShadow = '0 0 0 3px var(--accent)';
+        setTimeout(()=> cards[randomIndex].style.boxShadow = '', 1000);
+      }
+    });
+
+    // 筛选标签点击切换（视觉激活）
+    const tabs = document.querySelectorAll('.filter-tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function(e){
+        tabs.forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        // 实际项目会过滤卡片，此处仅演示交互
+      });
+    });
+  })();
+</script>
+
+<!-- 备注：所有卡片与按钮均为静态演示，突出干净界面与优先推荐位。 -->
+</body>
+</html>
